@@ -36,7 +36,10 @@ OpenXR runtime -> Cordial -> Roblox Quest build
 The first transport milestone is implemented in the companion
 [cam-screen-vr repository](https://github.com/kingmackpro/cam-screen-vr):
 `webcamvr --stream` sends versioned JSON datagrams to `127.0.0.1:4242`.
-The receiver/runtime integration is still under development.
+Cordial now has an opt-in, non-blocking receiver that detects fresh packets
+during XR view location. It currently confirms transport only; it does not
+inject headset or controller poses yet. See
+[docs/webcam-tracking.md](docs/webcam-tracking.md).
 
 ## Monitor output: already partly implemented
 
@@ -74,7 +77,7 @@ new viewpoint.
 - [x] Existing Quest/OpenXR architecture inspected.
 - [x] Confirmed Cordial already mirrors the left-eye render to its desktop window.
 - [x] Companion project publishes versioned local UDP tracking packets.
-- [ ] Implement and test the Cordial-side tracking receiver.
+- [x] Cordial has a non-blocking receiver and packet-schema tests.
 - [ ] Feed calibrated webcam head pose into the OpenXR view/space path.
 - [ ] Add left/right controller poses and action states.
 - [ ] Test runtime behaviour with Cordial's simulated-HMD setup.
