@@ -52,6 +52,9 @@ mod table;
 #[path = "guest_xr_input.rs"]
 mod input;
 
+#[path = "webcam_tracking.rs"]
+mod webcam_tracking;
+
 const XR_SUCCESS: i32 = 0;
 const XR_ERROR_VALIDATION_FAILURE: i32 = -1;
 const XR_ERROR_FUNCTION_UNSUPPORTED: i32 = -7;
@@ -371,7 +374,25 @@ fn observer(name: &str) -> Observer {
                 say_once(format!("xrGetDisplayRefreshRateFB -> {} Hz", unsafe { *(v[1] as *const f32) }));
             }
         })),
-        "xrBeginFrame" | "xrLocateViews" | "xrLocateSpace" | "xrSyncActions" | "xrGetActionStateBoolean"
+        "xrLocateViews" => Observer {
+            before: None,
+            after: Some(Box::new(|_, r| {
+                if r == XR_SUCCESS {
+                    if let Some(sample) = webcam_tracking::latest() {
+                        if sample.tracking_ok {
+                            say_once(format!(
+                                "webcam tracking stream connected (sequence {}, head {:?}); pose injection is not enabled yet",
+                                sample.sequence, sample.head_center
+                            ));
+                        } else {
+                            say_once("webcam tracking stream connected but tracking is currently lost".into());
+                        }
+                    }
+                }
+            })),
+            quiet_success: true,
+        },
+        "xrBeginFrame" | "xrLocateSpace" | "xrSyncActions" | "xrGetActionStateBoolean"
         | "xrGetActionStateFloat" | "xrWaitSwapchainImage" | "xrGetActionStatePose" | "xrApplyHapticFeedback"
         | "xrStopHapticFeedback" | "xrGetActionStateVector2f" => Observer { quiet_success: true, ..none },
         _ => none,
